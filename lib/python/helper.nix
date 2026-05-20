@@ -56,18 +56,19 @@ flake-utils.lib.eachDefaultSystem (
 
       shellHook = ''
         SOURCE_DATE_EPOCH=$(date +%s)
-        VENV=.venv
 
-        if test ! -d $VENV; then
-          "${pythonPkg}/bin/python" -m venv $VENV
+        if test ! -d .venv; then
+          "${pyPkgs}/bin/python" -m venv .venv
         fi
-        source ./$VENV/bin/activate
-        export PYTHONPATH=$(pwd)/$VENV/${pythonPkg.sitePackages}/:$PYTHONPATH
-        pip install -r requirements.txt
-      '';
+        source ./.venv/bin/activate
 
-      postShellHook = ''
-        ln -sf ${pythonPkg.sitePackages}/* ./.venv/${pythonPkg.sitePackages}
+        mkdir -p ./.venv/${pyPkgs.sitePackages}
+        ln -sf ${pyPkgs}/${pyPkgs.sitePackages}/* ./.venv/${pyPkgs.sitePackages}/.
+        export PYTHONPATH=$(pwd)/.venv/${pythonPkg.sitePackages}/:$PYTHONPATH
+
+        if [ -f requirements.txt ]; then
+          pip install -r requirements.txt
+        fi
       '';
     };
   }
