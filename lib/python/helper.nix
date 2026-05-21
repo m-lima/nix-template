@@ -29,20 +29,27 @@ flake-utils.lib.eachDefaultSystem (
     inherit (util) override;
     tryOverride = util.tryOverride overrides;
 
+    pythonPkg = override python pkgs.python3;
+    pyPkgs =
+      if builtins.isNull pythonPackages then pythonPkg else pythonPkg.withPackages pythonPackages;
+
     fmtConfig = tryOverride "treefmt" {
       projectRootFile = "flake.nix";
       programs = override formatters {
         nixfmt.enable = true;
-        mypy.enable = true;
+        mypy = {
+          enable = true;
+          package = pythonPkg.withPackages (
+            p: [ p.mypy ] ++ (if builtins.isNull pythonPackages then [ ] else (pythonPackages p))
+          );
+        };
       };
-      settings = override fmtSettings (util.fmtSettings [ ".mypy_cache/*" ] fmtExcludes);
+      settings = override fmtSettings (
+        util.fmtSettings [ "requirements.txt" ".mypy_cache/*" ] fmtExcludes
+      );
     };
 
     treefmt = (treefmt-nix.lib.evalModule pkgs fmtConfig).config.build;
-
-    pythonPkg = override python pkgs.python3;
-    pyPkgs =
-      if builtins.isNull pythonPackages then pythonPkg else pythonPkg.withPackages pythonPackages;
   in
   {
     formatter = treefmt.wrapper;
