@@ -7,6 +7,7 @@
 {
   python ? null,
   pythonPackages ? null,
+  debugpy ? false,
 
   # Dependencies
   buildInputs ? pkgs: [ ],
@@ -31,7 +32,14 @@ flake-utils.lib.eachDefaultSystem (
 
     pythonPkg = override python pkgs.python3;
     pyPkgs =
-      if builtins.isNull pythonPackages then pythonPkg else pythonPkg.withPackages pythonPackages;
+      if debugpy then
+        pythonPkg.withPackages (
+          p: [ p.debugpy ] ++ (if builtins.isNull pythonPackages then [ ] else (pythonPackages p))
+        )
+      else if builtins.isNull pythonPackages then
+        pythonPkg
+      else
+        pythonPkg.withPackages pythonPackages;
 
     fmtConfig = tryOverride "treefmt" {
       projectRootFile = "flake.nix";
