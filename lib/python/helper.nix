@@ -37,16 +37,9 @@ flake-utils.lib.eachDefaultSystem (
       projectRootFile = "flake.nix";
       programs = override formatters {
         nixfmt.enable = true;
-        mypy = {
-          enable = true;
-          package = pythonPkg.withPackages (
-            p: [ p.mypy ] ++ (if builtins.isNull pythonPackages then [ ] else (pythonPackages p))
-          );
-        };
+        black.enable = true;
       };
-      settings = override fmtSettings (
-        util.fmtSettings [ "requirements.txt" ".mypy_cache/*" ] fmtExcludes
-      );
+      settings = override fmtSettings (util.fmtSettings [ "requirements.txt" ] fmtExcludes);
     };
 
     treefmt = (treefmt-nix.lib.evalModule pkgs fmtConfig).config.build;
