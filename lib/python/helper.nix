@@ -39,14 +39,33 @@ let
     else
       pythonPkg.withPackages pythonPackages;
 
-  fmtConfig = tryOverride "treefmt" {
-    projectRootFile = "flake.nix";
-    programs = override formatters {
-      nixfmt.enable = true;
-      black.enable = true;
+  fmtConfig =
+    let
+      programs = override formatters {
+        nixfmt.enable = true;
+        ruff-format.enable = true;
+      };
+    in
+    tryOverride "treefmt" {
+      inherit programs;
+      projectRootFile = "flake.nix";
+      settings = override fmtSettings (
+        (util.fmtSettings [ "requirements.txt" ] fmtExcludes)
+        // (
+          if programs.ruff-format.enable or false then
+            {
+              formatter.ruff-format.options = [
+                "--line-length"
+                "100"
+                "--config"
+                "format.quote-style='single'"
+              ];
+            }
+          else
+            { }
+        )
+      );
     };
-    settings = override fmtSettings (util.fmtSettings [ "requirements.txt" ] fmtExcludes);
-  };
 
   treefmt = (treefmt-nix.lib.evalModule pkgs fmtConfig).config.build;
 in
