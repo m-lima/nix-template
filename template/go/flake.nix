@@ -20,8 +20,16 @@
 
   outputs =
     {
+      flake-utils,
       helper,
       ...
     }@inputs:
-    helper.lib.go.helper inputs ./. { };
+    let
+      pname = builtins.abort "This project needs a pname";
+      version = builtins.abort "this project needs a version";
+      toml = builtins.abort "Execute gomod2nix to generate the `gomod2nix.toml` file";
+    in
+    flake-utils.lib.eachDefaultSystem (
+      system: helper.lib.go.helper inputs system ./. { inherit pname version toml; }
+    );
 }
