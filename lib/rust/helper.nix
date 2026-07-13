@@ -32,6 +32,8 @@ system: root:
   nativeBuildInputs ? pkgs: [ ],
   allowFilesets ? [ ],
   mega ? true,
+  forceLibraryPath ? false,
+  env ? { },
 
   # mainArgs
   lockRandomSeed ? false, # Useful when using `cc`
@@ -133,10 +135,15 @@ rec {
           ))
         );
       };
-      env = lib.optionalAttrs effectiveSystemLinker {
-        RUSTFLAGS = "-C link-self-contained=-linker";
-        RUSTDOCFLAGS = "-C link-self-contained=-linker";
-      };
+      env =
+        env
+        // (lib.optionalAttrs effectiveSystemLinker {
+          RUSTFLAGS = "-C link-self-contained=-linker";
+          RUSTDOCFLAGS = "-C link-self-contained=-linker";
+        })
+        // (lib.optionalAttrs forceLibraryPath {
+          LD_LIBRARY_PATH = lib.makeLibraryPath (buildInputs pkgs);
+        });
     }
     // (lib.optionalAttrs (mega && !wasm) {
       CARGO_PROFILE = "mega";
