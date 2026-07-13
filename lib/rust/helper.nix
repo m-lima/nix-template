@@ -403,9 +403,11 @@ rec {
             exec ${pkgs.vscode-extensions.vadimcn.vscode-lldb.adapter}/bin/codelldb $@
           ''
         ));
-      env = lib.optionalAttrs (codelldb && pkgs.stdenv.isDarwin) {
-        LLDB_DEBUGSERVER_PATH = "/Library/Developer/CommandLineTools/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/debugserver";
-      };
+      env =
+        (mainArgs.env or { })
+        // lib.optionalAttrs (codelldb && pkgs.stdenv.isDarwin) {
+          LLDB_DEBUGSERVER_PATH = "/Library/Developer/CommandLineTools/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/debugserver";
+        };
     }
   );
 
