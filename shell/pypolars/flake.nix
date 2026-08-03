@@ -17,8 +17,8 @@
       in
       {
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            (python3.withPackages (p: [
+          packages = [
+            (pkgs.python3.withPackages (p: [
               p.ipython
               p.polars
               p.altair
