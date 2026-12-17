@@ -78,7 +78,7 @@ let
     lib.optionalString (builtins.length list > 0) "${arg} ${builtins.concatStringsSep "," list}";
 
   # TODO: If mac ever starts supporting link-self-contained, this needs to be removed
-  effectiveSystemLinker = systemLinker && pkgs.stdenv.isLinux;
+  effectiveSystemLinker = systemLinker && pkgs.stdenv.hostPlatform.isLinux;
 
   toolchains =
     dev:
@@ -412,7 +412,7 @@ rec {
         ));
       env =
         (mainArgs.env or { })
-        // lib.optionalAttrs (codelldb && pkgs.stdenv.isDarwin) {
+        // lib.optionalAttrs (codelldb && pkgs.stdenv.hostPlatform.isDarwin) {
           LLDB_DEBUGSERVER_PATH = "/Library/Developer/CommandLineTools/Library/PrivateFrameworks/LLDB.framework/Versions/A/Resources/debugserver";
         };
     }
